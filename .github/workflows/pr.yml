@@ -1,0 +1,22 @@
+name: build-pr
+
+on:
+  pull_request:
+   paths-ignore:
+     - "README.md"
+
+jobs:
+  test_build_job:
+    name: "PR Build Test"
+    runs-on: ubuntu-latest
+     
+    steps:
+    - uses: actions/checkout@v4
+
+    - name: Build
+      run: |
+        repo=${{ github.repository }}
+        repo=${repo,,}
+
+        docker build . -t ghcr.io/$repo/relay-processor:${GITHUB_SHA::8}
+       

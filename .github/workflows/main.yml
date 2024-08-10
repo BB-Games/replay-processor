@@ -1,0 +1,30 @@
+name: build-master
+
+permissions:
+  contents: read
+  packages: write
+
+on:
+  push:
+    branches: 
+      - master
+
+    paths-ignore:
+      - "README.md"
+jobs:
+  build:
+    name: "Build Master & Release"
+    runs-on: ubuntu-latest
+    
+    steps:
+    - uses: actions/checkout@v4
+
+    - name: Build & Release
+      run: |
+        repo=${{ github.repository }}
+        repo=${repo,,}
+
+        docker build . -t ghcr.io/$repo/relay-processor:master
+        docker login https://ghcr.io/ -u ${{ github.actor }} -p ${{ secrets.GITHUB_TOKEN }}
+        docker push ghcr.io/$repo/relay-processor:master
+        
