@@ -35,7 +35,7 @@ func init() {
 		s3keyId = tutils.GetEnvVar("REPLAY_PROCESSOR_S3_KEY_ID", "")
 	}
 
-	s3AppKey = tutils.GetDockerSecret("loading-page-s3-app-key")
+	s3AppKey = tutils.GetDockerSecret("replay-processor-s3-app-key")
 	if s3AppKey == "" {
 		s3AppKey = tutils.GetEnvVar("REPLAY_PROCESS_S3_APP_KEY", "")
 	}
