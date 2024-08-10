@@ -1,6 +1,6 @@
 FROM golang AS build
 
-COPY src go.mod go.sum replay-proccessor/
+COPY main.go go.mod go.sum replay-proccessor/
 
 RUN cd /replay-proccessor && \ 
 	go mod download && \ 

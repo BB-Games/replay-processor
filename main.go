@@ -45,7 +45,6 @@ func init() {
 		BaseEndpoint: aws.String(tutils.GetEnvVar("REPLAY_PROCESS_TARGET_S3_ENDPOINT", "https://c4a5f86d921be9e8ab474ea43d810b29.r2.cloudflarestorage.com")),
 		Region:       tutils.GetEnvVar("REPLAY_PROCESS_TARGET_S3_REGION", "auto"),
 	}
-
 }
 
 func validateAPIKey(r *http.Request) bool {
@@ -55,6 +54,7 @@ func validateAPIKey(r *http.Request) bool {
 
 type RequestPayload struct {
 	Filename string `json:"filename"`
+	Name     string `json:"name"`
 	Data     string `json:"data"`
 }
 
@@ -109,9 +109,15 @@ func uploadHandler(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
+	// Determine the final file name (minus extension)
+	finalFileName := payload.Filename
+	if payload.Name != "" {
+		finalFileName = payload.Name
+	}
+
 	client := s3.NewFromConfig(*s3Config)
 
-	err = uploadToS3(r.Context(), client, os.Getenv("S3_BUCKET_NAME"), payload.Filename+".gz", compressedData)
+	err = uploadToS3(r.Context(), client, os.Getenv("S3_BUCKET_NAME"), finalFileName+".gz", compressedData)
 	if err != nil {
 		http.Error(w, "Failed to upload file", http.StatusInternalServerError)
 		return
