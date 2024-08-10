@@ -4,9 +4,6 @@ import (
 	"bytes"
 	"compress/gzip"
 	"context"
-	"encoding/json"
-	"fmt"
-	"io"
 	"log"
 	"net/http"
 	"os"
@@ -49,8 +46,7 @@ func init() {
 }
 
 func validateAPIKey(r *http.Request) bool {
-	expectedAPIKey := tutils.GetEnvVar("API_KEY", "")
-	return r.Header.Get("x-api-key") == expectedAPIKey
+	return r.Header.Get("x-api-key") == appApiKey
 }
 
 type RequestPayload struct {
@@ -92,35 +88,43 @@ func uploadHandler(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	var payload RequestPayload
-	body, err := io.ReadAll(r.Body)
+	// Parse the form data
+	err := r.ParseForm()
 	if err != nil {
-		fmt.Println(err)
-		http.Error(w, "Bad request", http.StatusBadRequest)
-		return
-	}
-	err = json.Unmarshal(body, &payload)
-	if err != nil {
-		fmt.Println(err)
 		http.Error(w, "Bad request", http.StatusBadRequest)
 		return
 	}
 
-	compressedData, err := compressData(payload.Data)
+	// Retrieve the form values
+	filename := r.FormValue("filename")
+	name := r.FormValue("name")
+	data := r.FormValue("data")
+
+	// Ensure that the data is provided
+	if data == "" {
+		http.Error(w, "Data field is required", http.StatusBadRequest)
+		return
+	}
+
+	// Compress the data
+	compressedData, err := compressData(data)
 	if err != nil {
 		http.Error(w, "Failed to compress data", http.StatusInternalServerError)
 		return
 	}
 
 	// Determine the final file name (minus extension)
-	finalFileName := payload.Filename
-	if payload.Name != "" {
-		finalFileName = payload.Name
+	finalFileName := filename
+	if name != "" {
+		finalFileName = name
 	}
+
+	// Append .gz to the original file name while preserving the original file extension
+	finalFileName += ".gz"
 
 	client := s3.NewFromConfig(*s3Config)
 
-	err = uploadToS3(r.Context(), client, os.Getenv("S3_BUCKET_NAME"), finalFileName+".gz", compressedData)
+	err = uploadToS3(r.Context(), client, os.Getenv("S3_BUCKET_NAME"), finalFileName, compressedData)
 	if err != nil {
 		http.Error(w, "Failed to upload file", http.StatusInternalServerError)
 		return
