@@ -5,6 +5,7 @@ import (
 	"compress/gzip"
 	"context"
 	"encoding/json"
+	"fmt"
 	"io"
 	"log"
 	"net/http"
@@ -53,9 +54,9 @@ func validateAPIKey(r *http.Request) bool {
 }
 
 type RequestPayload struct {
-	Filename string `json:"filename"`
-	Name     string `json:"name"`
-	Data     string `json:"data"`
+	Filename string `json:"filename,omitempty"`
+	Name     string `json:"name,omitempty"`
+	Data     string `json:"data,omitempty"`
 }
 
 func compressData(data string) ([]byte, error) {
@@ -94,11 +95,13 @@ func uploadHandler(w http.ResponseWriter, r *http.Request) {
 	var payload RequestPayload
 	body, err := io.ReadAll(r.Body)
 	if err != nil {
+		fmt.Println(err)
 		http.Error(w, "Bad request", http.StatusBadRequest)
 		return
 	}
 	err = json.Unmarshal(body, &payload)
 	if err != nil {
+		fmt.Println(err)
 		http.Error(w, "Bad request", http.StatusBadRequest)
 		return
 	}
