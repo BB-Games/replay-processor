@@ -47,6 +47,16 @@ func init() {
 	log.Println("Application initialized successfully.")
 }
 
+func validateAPIKey(r *http.Request) bool {
+	return r.Header.Get("x-api-key") == appApiKey
+}
+
+type RequestPayload struct {
+	Filename string `json:"filename,omitempty"`
+	Name     string `json:"name,omitempty"`
+	Data     string `json:"data,omitempty"`
+}
+
 func compressData(data string) ([]byte, error) {
 	start := time.Now()
 	log.Println("Compressing data...")
