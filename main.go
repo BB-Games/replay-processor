@@ -118,6 +118,7 @@ func uploadHandler(w http.ResponseWriter, r *http.Request) {
 	}
 
 	filename := r.FormValue("filename")
+	name := r.FormValue("name")
 	data := r.FormValue("data")
 
 	if data == "" {
@@ -135,6 +136,9 @@ func uploadHandler(w http.ResponseWriter, r *http.Request) {
 
 	// Determine the final file name (minus extension)
 	finalFileName := filename
+	if name != "" {
+		finalFileName = name
+	}
 
 	// Append .gz to the original file name while preserving the original file extension
 	finalFileName += ".gz"
