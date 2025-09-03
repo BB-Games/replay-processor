@@ -4,7 +4,7 @@ go 1.22.1
 
 require (
 	github.com/TeddiO/tUtils v1.1.0
-	github.com/aws/aws-sdk-go-v2 v1.38.2
+	github.com/aws/aws-sdk-go-v2 v1.38.3
 	github.com/aws/aws-sdk-go-v2/credentials v1.18.9
 	github.com/aws/aws-sdk-go-v2/service/s3 v1.87.2
 )
